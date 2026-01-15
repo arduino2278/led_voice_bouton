@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Dashboard LED ESP32</title>
+  <style>
+    body { font-family: Arial; text-align: center; margin-top: 50px; }
+    button { width: 120px; height: 50px; margin: 10px; font-size: 18px; cursor: pointer; }
+    #redBtn.active { background-color: red; color: white; }
+    #yellowBtn.active { background-color: yellow; }
+    #greenBtn.active { background-color: green; color: white; }
+  </style>
+</head>
+<body>
+  <h1>Contrôle des LEDs ESP32</h1>
+  
+  <button id="redBtn">LED Rouge</button>
+  <button id="yellowBtn">LED Jaune</button>
+  <button id="greenBtn">LED Verte</button>
+  <br><br>
+  <button id="voiceBtn">🎤 Commande vocale</button>
+
+  <script src="https://cdn.jsdelivr.net/npm/@blynkkk/blynk-library/dist/blynk.js"></script>
+  <script>
+    // Connexion Blynk (remplace par ton Auth Token)
+    const BLYNK_AUTH = "K5zBN_DdyUZgc7Jxhb6ac1yKsLyKAjZc";
+    const blynk = new Blynk.Blynk(BLYNK_AUTH, { connector: new Blynk.TCPClient() });
+
+    const vRed = new blynk.VirtualPin(0);
+    const vYellow = new blynk.VirtualPin(1);
+    const vGreen = new blynk.VirtualPin(2);
+
+    let stateRed = 0, stateYellow = 0, stateGreen = 0;
+
+    const updateButton = (btn, state) => {
+      if(state) btn.classList.add("active"); else btn.classList.remove("active");
+    };
+
+    document.getElementById("redBtn").onclick = () => {
+      stateRed = stateRed ? 0 : 1;
+      vRed.write(stateRed);
+      updateButton(document.getElementById("redBtn"), stateRed);
+    };
+
+    document.getElementById("yellowBtn").onclick = () => {
+      stateYellow = stateYellow ? 0 : 1;
+      vYellow.write(stateYellow);
+      updateButton(document.getElementById("yellowBtn"), stateYellow);
+    };
+
+    document.getElementById("greenBtn").onclick = () => {
+      stateGreen = stateGreen ? 0 : 1;
+      vGreen.write(stateGreen);
+      updateButton(document.getElementById("greenBtn"), stateGreen);
+    };
+
+    // Commande vocale (Web Speech API)
+    document.getElementById("voiceBtn").onclick = () => {
+      const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+      recognition.lang = 'fr-FR';
+      recognition.start();
+
+      recognition.onresult = (event) => {
+        const command = event.results[0][0].transcript.toLowerCase();
+
+        if(command.includes("rouge")) stateRed = stateRed ? 0 : 1, vRed.write(stateRed), updateButton(document.getElementById("redBtn"), stateRed);
+        if(command.includes("jaune")) stateYellow = stateYellow ? 0 : 1, vYellow.write(stateYellow), updateButton(document.getElementById("yellowBtn"), stateYellow);
+        if(command.includes("verte")) stateGreen = stateGreen ? 0 : 1, vGreen.write(stateGreen), updateButton(document.getElementById("greenBtn"), stateGreen);
+      };
+    };
+  </script>
+</body>
+</html>
